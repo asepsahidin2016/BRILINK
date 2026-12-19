@@ -1,0 +1,1686 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BRILink Pro - Pembukuan Agen Modern</title>
+
+  <!-- PWA Manifest via Data URI (1-File Mandate) -->
+  <link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22BRILink%20Pro%20-%20Pembukuan%20Agen%22%2C%22short_name%22%3A%22BRILink%20Pro%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23f8fafc%22%2C%22theme_color%22%3A%22%2300529c%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%2520viewBox%3D%270%200%20192%20192%27%253E%253Crect%2520width%3D%27192%27%2520height%3D%27192%27%2520rx%3D%2740%27%2520fill%3D%27%2300529c%27%2F%253E%253Ctext%2520x%3D%2750%25%27%2520y%3D%2754%25%27%2520dominant-baseline%3D%27middle%27%2520text-anchor%3D%27middle%27%2520fill%3D%27white%27%2520font-family%3D%27Arial%2C%20sans-serif%27%2520font-weight%3D%27bold%27%2520font-size%3D%2772%27%253EBL%253C%2Ftext%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D" />
+  <meta name="theme-color" content="#00529c" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            bri: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#0066cc',
+              600: '#00529c',
+              700: '#003e78',
+              800: '#002d59',
+              orange: '#f37021',
+              orangeHover: '#d95e16'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Google Fonts: Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- SheetJS (Export Excel) -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html.dark body {
+      background-color: #0b1120;
+      color: #f1f5f9;
+    }
+    #app-root {
+      position: fixed;
+      inset: 0;
+      z-index: 99990;
+      overflow-y: auto;
+      overflow-x: hidden;
+      background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 50%, #f1f5f9 100%);
+    }
+    html.dark #app-root {
+      background: linear-gradient(135deg, #0b1120 0%, #0f172a 55%, #111827 100%);
+    }
+
+    /* Background Batik Elegan (Preset SVG + Custom Upload) */
+    #app-root.has-batik {
+      background-repeat: repeat;
+      background-size: 160px 160px;
+    }
+    #app-root.batik-custom {
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(226, 232, 240, 0.8);
+    }
+    html.dark .glass-card {
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(51, 65, 85, 0.7);
+    }
+    .glass-nav {
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid rgba(226, 232, 240, 0.9);
+    }
+    html.dark .glass-nav {
+      background: rgba(15, 23, 42, 0.92);
+      border-top: 1px solid rgba(51, 65, 85, 0.8);
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.65); }
+
+    @keyframes popIn {
+      0% { transform: scale(0.86); opacity: 0; }
+      70% { transform: scale(1.03); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop { animation: popIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+    @keyframes floatMoney {
+      0% { transform: translateY(0) rotate(-6deg); opacity: 0; }
+      20% { opacity: 1; }
+      80% { opacity: 1; }
+      100% { transform: translateY(-75px) rotate(12deg); opacity: 0; }
+    }
+    .animate-float-money {
+      animation: floatMoney 2.4s ease-in-out infinite;
+    }
+    .delay-300 { animation-delay: 0.3s; }
+    .delay-700 { animation-delay: 0.7s; }
+    .delay-1100 { animation-delay: 1.1s; }
+
+    @media (min-width: 1024px) {
+      #desktop-sidebar { display: flex; }
+      #mobile-bottom-nav { display: none; }
+      #main-content-wrapper { margin-left: 260px; padding-bottom: 2rem; }
+    }
+    @media (max-width: 1023px) {
+      #desktop-sidebar { display: none; }
+      #mobile-bottom-nav { display: flex; }
+      #main-content-wrapper { margin-left: 0; padding-bottom: 5.75rem; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app-root">
+    <!-- Loading Screen 0 - 100% dengan Animasi Uang Dolar & Rupiah -->
+    <div id="loading-overlay" class="fixed inset-0 z-[99999] flex flex-col items-center justify-center bg-gradient-to-br from-slate-50 via-blue-50 to-slate-100 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 transition-opacity duration-300 overflow-hidden">
+      <!-- Animasi Mengambang Uang Dolar & Rupiah (Tanpa Logo agar tidak bertumpuk) -->
+      <div class="relative w-64 h-28 mb-2 pointer-events-none select-none">
+        <span class="absolute left-3 bottom-2 px-3 py-1.5 rounded-xl bg-emerald-100 dark:bg-emerald-900/50 border border-emerald-300/80 dark:border-emerald-700 text-emerald-700 dark:text-emerald-300 font-extrabold text-xs shadow-sm animate-float-money">💵 $100</span>
+        <span class="absolute right-3 bottom-2 px-3 py-1.5 rounded-xl bg-blue-100 dark:bg-blue-900/50 border border-blue-300/80 dark:border-blue-700 text-bri-600 dark:text-blue-300 font-extrabold text-xs shadow-sm animate-float-money delay-300">💴 Rp 100K</span>
+        <span class="absolute left-16 bottom-6 px-2.5 py-1 rounded-full bg-amber-100 dark:bg-amber-900/50 border border-amber-300/80 dark:border-amber-700 text-amber-700 dark:text-amber-300 font-extrabold text-[11px] shadow-sm animate-float-money delay-700">$ USD</span>
+        <span class="absolute right-16 bottom-6 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-900/40 border border-emerald-300/70 dark:border-emerald-700 text-emerald-700 dark:text-emerald-300 font-extrabold text-[11px] shadow-sm animate-float-money delay-1100">Rp IDR</span>
+      </div>
+      <h2 class="text-lg font-extrabold text-slate-800 dark:text-white tracking-tight" id="loader-title">BRILink Pro</h2>
+      <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Menyiapkan ruang kerja pembukuan...</p>
+      <div class="w-64 h-2.5 bg-slate-200/90 dark:bg-slate-800 rounded-full overflow-hidden mt-5 shadow-inner">
+        <div id="loader-bar" class="h-full bg-gradient-to-r from-bri-600 via-emerald-500 to-bri-orange rounded-full transition-all duration-150" style="width: 0%;"></div>
+      </div>
+      <span id="loader-percent" class="text-sm font-extrabold text-bri-600 dark:text-blue-300 mt-2.5 tracking-wide">0%</span>
+    </div>
+
+    <!-- Banner Mode Preview (Hanya tampil saat IS_PREVIEW === true) -->
+    <div id="preview-banner" class="hidden sticky top-0 z-50 bg-amber-500 text-white text-xs font-semibold px-4 py-2 text-center shadow-sm">
+      MODE PREVIEW (In-Memory Dummy Data) — Ubah <code class="bg-amber-600 px-1.5 py-0.5 rounded">IS_PREVIEW = false</code> untuk koneksi Firebase Firestore murni.
+    </div>
+
+    <!-- HALAMAN LOGIN -->
+    <div id="login-view" class="hidden min-h-screen flex items-center justify-center p-4">
+      <div class="glass-card w-full max-w-md rounded-3xl shadow-xl p-7 sm:p-8 animate-pop">
+        <div class="flex flex-col items-center text-center mb-6">
+          <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-bri-600 to-bri-800 flex items-center justify-center shadow-md shadow-bri-600/25 mb-3">
+            <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+          </div>
+          <h1 id="login-app-title" class="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">BRILink Pro</h1>
+          <p id="login-app-subtitle" class="text-xs text-slate-500 dark:text-slate-400 mt-1">Sistem Pembukuan &amp; Manajemen Agen Modern</p>
+        </div>
+
+        <div class="grid grid-cols-2 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl mb-5">
+          <button id="tab-login-user" type="button" class="py-2 text-xs font-bold rounded-lg transition-all bg-white dark:bg-slate-700 text-bri-600 dark:text-white shadow-sm">
+            Kasir / User
+          </button>
+          <button id="tab-login-admin" type="button" class="py-2 text-xs font-bold rounded-lg transition-all text-slate-500 dark:text-slate-400">
+            Admin (Pemilik)
+          </button>
+        </div>
+
+        <form id="login-form" class="space-y-4">
+          <div>
+            <label id="login-id-label" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Username Kasir</label>
+            <input id="login-identifier" type="text" required autocomplete="username" placeholder="Masukkan username"
+              class="w-full px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-bri-600 transition" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Password</label>
+            <div class="relative">
+              <input id="login-password" type="password" required autocomplete="current-password" placeholder="Masukkan password"
+                class="w-full pl-4 pr-11 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-bri-600 transition" />
+              <button id="toggle-password-btn" type="button" aria-label="Lihat password"
+                class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 transition">
+                <svg id="eye-open-icon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                </svg>
+                <svg id="eye-closed-icon" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+          <p id="login-error" class="hidden text-xs font-medium text-red-600 bg-red-50 dark:bg-red-900/30 dark:text-red-300 px-3 py-2 rounded-lg"></p>
+          <button id="login-submit-btn" type="submit"
+            class="w-full py-2.5 rounded-xl bg-gradient-to-r from-bri-600 to-bri-700 hover:from-bri-700 hover:to-bri-800 text-white font-bold text-sm shadow-lg shadow-bri-600/25 transition active:scale-[0.98]">
+            Masuk Sekarang
+          </button>
+        </form>
+
+        <div id="preview-login-info" class="hidden mt-5 p-3.5 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/50 text-[11px] text-amber-800 dark:text-amber-200 space-y-1">
+          <p class="font-bold">Akun Demo (Mode Preview):</p>
+          <p>• <strong>Admin:</strong> <code>admin@brilink.com</code> / <code>admin123</code></p>
+          <p>• <strong>Kasir/User:</strong> <code>kasir1</code> / <code>123456</code></p>
+        </div>
+
+        <div class="mt-6 flex items-center justify-between text-[11px] text-slate-400">
+          <span id="login-footer-text">© 2026 BRILink Pro</span>
+          <button id="theme-toggle-login" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold hover:opacity-80">
+            🌙 Mode Gelap
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SHELL APLIKASI UTAMA -->
+    <div id="main-app-view" class="hidden min-h-screen">
+      <!-- Fixed Desktop Sidebar -->
+      <aside id="desktop-sidebar" class="fixed top-0 left-0 bottom-0 w-[260px] glass-card border-r border-slate-200/80 dark:border-slate-800 flex-col justify-between p-5 z-40">
+        <div>
+          <div class="flex items-center gap-3 pb-5 mb-5 border-b border-slate-200/80 dark:border-slate-800">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-bri-600 to-bri-800 flex items-center justify-center text-white font-extrabold shadow-md">
+              BL
+            </div>
+            <div class="min-w-0">
+              <h2 id="sidebar-app-title" class="text-sm font-extrabold text-slate-900 dark:text-white truncate">BRILink Pro</h2>
+              <p id="sidebar-outlet-name" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Agen BRILink</p>
+            </div>
+          </div>
+
+          <nav id="sidebar-nav-items" class="space-y-1.5"></nav>
+        </div>
+
+        <div class="space-y-3 pt-4 border-t border-slate-200/80 dark:border-slate-800">
+          <div class="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-slate-100/80 dark:bg-slate-800/70">
+            <div id="sidebar-avatar" class="w-8 h-8 rounded-full bg-bri-600 text-white font-bold text-xs flex items-center justify-center">A</div>
+            <div class="min-w-0 flex-1">
+              <p id="sidebar-user-name" class="text-xs font-bold text-slate-800 dark:text-white truncate">User</p>
+              <p id="sidebar-user-role" class="text-[10px] font-semibold text-bri-600 dark:text-bri-100 uppercase">Role</p>
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <button id="theme-toggle-btn" type="button" class="flex-1 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+              🌙 Gelap
+            </button>
+            <button id="logout-btn" type="button" class="flex-1 py-2 rounded-xl bg-red-50 dark:bg-red-900/30 text-xs font-bold text-red-600 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-900/50 transition">
+              Keluar
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Content Wrapper -->
+      <div id="main-content-wrapper" class="min-h-screen flex flex-col">
+        <!-- Mobile Top Header -->
+        <header class="lg:hidden sticky top-0 z-30 glass-card border-b border-slate-200/80 dark:border-slate-800 px-4 py-3 flex items-center justify-between">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-bri-600 to-bri-800 flex items-center justify-center text-white font-extrabold text-sm shadow">
+              BL
+            </div>
+            <div class="min-w-0">
+              <h1 id="mobile-app-title" class="text-sm font-extrabold text-slate-900 dark:text-white truncate">BRILink Pro</h1>
+              <p id="mobile-user-badge" class="text-[10px] text-slate-500 dark:text-slate-400 truncate">Kasir</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="theme-toggle-mobile" type="button" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-sm">🌙</button>
+            <button id="logout-btn-mobile" type="button" class="px-2.5 py-1.5 rounded-lg bg-red-50 dark:bg-red-900/30 text-[11px] font-bold text-red-600 dark:text-red-300">Keluar</button>
+          </div>
+        </header>
+
+        <!-- Dynamic Page Content -->
+        <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl w-full mx-auto">
+          <!-- LIVE BANNER INFO (Tampil di Admin & User, bisa diubah live oleh Admin) -->
+          <div id="live-banner" class="hidden mb-5 rounded-2xl bg-gradient-to-r from-bri-600 via-bri-700 to-bri-800 text-white shadow-lg shadow-bri-600/20 overflow-hidden">
+            <img id="live-banner-img" src="" alt="Banner Info" class="hidden w-full max-h-48 sm:max-h-56 object-cover" />
+            <div id="live-banner-text-wrap" class="px-5 py-3.5 flex items-center gap-3">
+              <span class="text-xl shrink-0">📢</span>
+              <p id="live-banner-text" class="text-xs sm:text-sm font-semibold leading-relaxed"></p>
+            </div>
+          </div>
+
+          <!-- PAGE 1: DASHBOARD -->
+          <section id="page-dashboard" class="space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              <div>
+                <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Ringkasan Pembukuan</h2>
+                <p id="dash-subtitle" class="text-xs text-slate-500 dark:text-slate-400">Pantau saldo kas, modal bank, dan laba transaksi secara real-time.</p>
+              </div>
+              <button type="button" data-nav="transaksi" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-bri-orange hover:bg-bri-orangeHover text-white font-bold text-xs shadow-lg shadow-bri-orange/25 transition active:scale-[0.98]">
+                <span>+ Catat Transaksi Baru</span>
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div class="glass-card rounded-2xl p-5 shadow-sm">
+                <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">Saldo Kas Tunai (Laci)</p>
+                <p id="kpi-cash" class="text-xl font-extrabold text-slate-900 dark:text-white mt-1.5">Rp 0</p>
+                <span class="inline-block mt-2 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">Uang Fisik</span>
+              </div>
+              <div class="glass-card rounded-2xl p-5 shadow-sm">
+                <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">Saldo Bank / Modal</p>
+                <p id="kpi-bank" class="text-xl font-extrabold text-bri-600 dark:text-blue-400 mt-1.5">Rp 0</p>
+                <span class="inline-block mt-2 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300">Rekening BRILink</span>
+              </div>
+              <div class="glass-card rounded-2xl p-5 shadow-sm">
+                <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">Transaksi Hari Ini</p>
+                <p id="kpi-today-count" class="text-xl font-extrabold text-slate-900 dark:text-white mt-1.5">0</p>
+                <span class="inline-block mt-2 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">Total Entri</span>
+              </div>
+              <div class="glass-card rounded-2xl p-5 shadow-sm">
+                <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">Laba Bersih (Fee)</p>
+                <p id="kpi-profit" class="text-xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1.5">Rp 0</p>
+                <span class="inline-block mt-2 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300">Hari Ini</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+              <div class="glass-card rounded-2xl p-5 bg-gradient-to-br from-bri-600 to-bri-800 text-white border-0 shadow-lg">
+                <p class="text-xs font-medium text-blue-100">Total Modal Keseluruhan (Kas + Bank)</p>
+                <p id="kpi-total-asset" class="text-2xl sm:text-3xl font-extrabold mt-2 tracking-tight">Rp 0</p>
+                <div class="mt-4 pt-4 border-t border-white/15 flex items-center justify-between text-xs text-blue-100">
+                  <span>Total Laba Semua Waktu</span>
+                  <span id="kpi-all-profit" class="font-bold text-white">Rp 0</span>
+                </div>
+              </div>
+
+              <div class="lg:col-span-2 glass-card rounded-2xl p-5">
+                <div class="flex items-center justify-between mb-3">
+                  <h3 class="text-sm font-bold text-slate-800 dark:text-white">5 Transaksi Terakhir</h3>
+                  <button type="button" data-nav="riwayat" class="text-xs font-semibold text-bri-600 dark:text-blue-400 hover:underline">Lihat Semua →</button>
+                </div>
+                <div id="dash-recent-list" class="space-y-2.5"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- PAGE 2: CATAT TRANSAKSI -->
+          <section id="page-transaksi" class="hidden space-y-6">
+            <div>
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">Catat Transaksi BRILink</h2>
+              <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">Saldo kas tunai dan saldo bank otomatis menyesuaikan sesuai jenis transaksi.</p>
+            </div>
+
+            <form id="tx-form" class="glass-card rounded-3xl p-5 sm:p-8 space-y-6 shadow-xl">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div>
+                  <label class="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-2">Tanggal <span class="text-red-500">*</span></label>
+                  <input id="tx-date" type="date" required class="w-full px-4 py-3.5 rounded-2xl bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-700 text-base font-semibold focus:border-bri-600 focus:ring-4 focus:ring-bri-600/15 outline-none transition" />
+                </div>
+                <div>
+                  <label class="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-2">Jenis Layanan <span class="text-red-500">*</span></label>
+                  <select id="tx-type" required class="w-full px-4 py-3.5 rounded-2xl bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-700 text-base font-semibold focus:border-bri-600 focus:ring-4 focus:ring-bri-600/15 outline-none transition">
+                    <option value="Tarik Tunai">Tarik Tunai (Bank +, Kas -)</option>
+                    <option value="Transfer">Transfer / Kirim Uang (Bank -, Kas +)</option>
+                    <option value="Setor Tunai">Setor Tunai (Bank -, Kas +)</option>
+                    <option value="Top Up E-Wallet">Top Up E-Wallet (Bank -, Kas +)</option>
+                    <option value="Tagihan PPOB">Bayar Tagihan PLN/PDAM/BPJS (Bank -, Kas +)</option>
+                    <option value="Pulsa / Token">Pulsa / Token Listrik (Bank -, Kas +)</option>
+                  </select>
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-2">Nominal Transaksi (Rp) <span class="text-red-500">*</span></label>
+                  <div class="relative">
+                    <span class="absolute left-4 top-1/2 -translate-y-1/2 text-lg sm:text-xl font-extrabold text-slate-400">Rp</span>
+                    <input id="tx-nominal" type="text" inputmode="numeric" required placeholder="0" class="w-full pl-14 pr-4 py-4 rounded-2xl bg-white dark:bg-slate-900 border-2 border-bri-600/40 dark:border-slate-600 text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight focus:border-bri-600 focus:ring-4 focus:ring-bri-600/15 outline-none transition" />
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-2">Biaya Admin (Rp) <span class="text-red-500">*</span></label>
+                  <div class="relative">
+                    <span class="absolute left-4 top-1/2 -translate-y-1/2 text-base font-bold text-slate-400">Rp</span>
+                    <input id="tx-admin-fee" type="text" inputmode="numeric" required value="5.000" class="w-full pl-12 pr-4 py-3.5 rounded-2xl bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-700 text-xl font-extrabold text-emerald-600 dark:text-emerald-400 focus:border-bri-600 focus:ring-4 focus:ring-bri-600/15 outline-none transition" />
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-2">Potongan Bank (Rp)</label>
+                  <div class="relative">
+                    <span class="absolute left-4 top-1/2 -translate-y-1/2 text-base font-bold text-slate-400">Rp</span>
+                    <input id="tx-bank-fee" type="text" inputmode="numeric" value="0" class="w-full pl-12 pr-4 py-3.5 rounded-2xl bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-700 text-xl font-bold text-slate-700 dark:text-slate-200 focus:border-bri-600 focus:ring-4 focus:ring-bri-600/15 outline-none transition" />
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">Nama Pelanggan (Opsional)</label>
+                  <input id="tx-customer" type="text" placeholder="Contoh: Budi Santoso" class="w-full px-4 py-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:ring-2 focus:ring-bri-600 outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">No. Rekening / ID / HP (Opsional)</label>
+                  <input id="tx-account" type="text" placeholder="Contoh: 0812xxxx / 1234-xxxx" class="w-full px-4 py-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:ring-2 focus:ring-bri-600 outline-none" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">Catatan (Opsional)</label>
+                <input id="tx-note" type="text" placeholder="Keterangan tambahan" class="w-full px-4 py-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:ring-2 focus:ring-bri-600 outline-none" />
+              </div>
+
+              <div class="p-5 rounded-2xl bg-blue-50 dark:bg-blue-900/20 border border-blue-200/70 dark:border-blue-800/50 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <span class="text-sm font-bold text-slate-700 dark:text-slate-200">Estimasi Keuntungan Bersih (Fee - Potongan Bank)</span>
+                <span id="tx-profit-preview" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 dark:text-emerald-400">Rp 5.000</span>
+              </div>
+
+              <div class="flex flex-col-reverse sm:flex-row justify-end gap-3 pt-2">
+                <button type="reset" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Reset</button>
+                <button type="submit" id="tx-submit-btn" class="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-gradient-to-r from-bri-600 to-bri-700 hover:from-bri-700 hover:to-bri-800 text-white text-base font-extrabold shadow-lg shadow-bri-600/25 transition active:scale-[0.98]">
+                  Simpan Transaksi
+                </button>
+              </div>
+            </form>
+          </section>
+
+          <!-- PAGE 3: RIWAYAT & REKAP -->
+          <section id="page-riwayat" class="hidden space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div>
+                <h2 class="text-xl font-extrabold text-slate-900 dark:text-white tracking-tight">Riwayat &amp; Rekap Pembukuan</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Cari, filter, cetak struk thermal, atau ekspor laporan transaksi ke file Excel.</p>
+              </div>
+              <button id="export-excel-btn" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-md transition">
+                <span>📥 Ekspor Excel (.xlsx)</span>
+              </button>
+            </div>
+
+            <!-- Panel Download Rekap Admin (Harian / Mingguan / Bulanan / Bebas) -->
+            <div id="admin-rekap-panel" class="hidden glass-card rounded-2xl p-4 space-y-3 border border-emerald-200/70 dark:border-emerald-800/40">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <p class="text-xs font-extrabold text-emerald-700 dark:text-emerald-400">📊 Download Rekap Excel (Khusus Admin)</p>
+                <div class="flex flex-wrap gap-1.5">
+                  <button type="button" id="rekap-daily-btn" class="px-3 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold hover:bg-emerald-100 transition">Per Hari</button>
+                  <button type="button" id="rekap-weekly-btn" class="px-3 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold hover:bg-emerald-100 transition">Per Minggu</button>
+                  <button type="button" id="rekap-monthly-btn" class="px-3 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold hover:bg-emerald-100 transition">Per Bulan</button>
+                </div>
+              </div>
+              <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                <div class="flex items-center gap-2 flex-1">
+                  <input id="rekap-start-date" type="date" class="flex-1 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs outline-none" />
+                  <span class="text-xs font-bold text-slate-400">s/d</span>
+                  <input id="rekap-end-date" type="date" class="flex-1 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs outline-none" />
+                </div>
+                <button type="button" id="rekap-custom-btn" class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition whitespace-nowrap">
+                  Download Rentang Bebas
+                </button>
+              </div>
+            </div>
+
+            <div class="glass-card rounded-2xl p-4 flex flex-col sm:flex-row gap-3">
+              <input id="filter-search" type="text" placeholder="Cari pelanggan / no rek / catatan..." class="flex-1 px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs outline-none focus:ring-2 focus:ring-bri-600" />
+              <input id="filter-date" type="date" class="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs outline-none" />
+              <select id="filter-type" class="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs outline-none">
+                <option value="">Semua Layanan</option>
+                <option value="Tarik Tunai">Tarik Tunai</option>
+                <option value="Transfer">Transfer</option>
+                <option value="Setor Tunai">Setor Tunai</option>
+                <option value="Top Up E-Wallet">Top Up E-Wallet</option>
+                <option value="Tagihan PPOB">Tagihan PPOB</option>
+                <option value="Pulsa / Token">Pulsa / Token</option>
+              </select>
+            </div>
+
+            <div class="glass-card rounded-2xl overflow-hidden">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="bg-slate-100/80 dark:bg-slate-800/80 text-[11px] font-bold text-slate-600 dark:text-slate-300 uppercase">
+                      <th class="px-4 py-3">Tanggal</th>
+                      <th class="px-4 py-3">Layanan</th>
+                      <th class="px-4 py-3">Pelanggan</th>
+                      <th class="px-4 py-3 text-right">Nominal</th>
+                      <th class="px-4 py-3 text-right">Laba</th>
+                      <th class="px-4 py-3">Kasir</th>
+                      <th class="px-4 py-3 text-center">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tx-table-body" class="divide-y divide-slate-200/70 dark:divide-slate-800 text-xs"></tbody>
+                </table>
+              </div>
+              <div id="tx-empty-state" class="hidden py-10 text-center text-xs text-slate-400">
+                Belum ada data transaksi yang sesuai.
+              </div>
+            </div>
+          </section>
+
+          <!-- PAGE 4: MANAJEMEN MODAL (ADMIN) -->
+          <section id="page-modal" class="hidden space-y-5">
+            <div>
+              <h2 class="text-xl font-extrabold text-slate-900 dark:text-white tracking-tight">Manajemen Modal &amp; Mutasi Saldo</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Tambah, tarik, atau sesuaikan saldo Kas Tunai dan Rekening Bank.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="glass-card rounded-2xl p-5">
+                <p class="text-xs text-slate-500">Saldo Kas Tunai Saat Ini</p>
+                <p id="modal-cash-display" class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">Rp 0</p>
+              </div>
+              <div class="glass-card rounded-2xl p-5">
+                <p class="text-xs text-slate-500">Saldo Bank / Modal Saat Ini</p>
+                <p id="modal-bank-display" class="text-2xl font-extrabold text-bri-600 dark:text-blue-400 mt-1">Rp 0</p>
+              </div>
+            </div>
+
+            <form id="capital-form" class="glass-card rounded-2xl p-5 space-y-4">
+              <h3 class="text-sm font-bold text-slate-800 dark:text-white">Catat Mutasi Saldo</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Target Saldo</label>
+                  <select id="cap-target" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm">
+                    <option value="cash">Kas Tunai (Laci)</option>
+                    <option value="bank">Bank / Modal BRILink</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Jenis Aksi</label>
+                  <select id="cap-action" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm">
+                    <option value="add">Tambah Modal (+)</option>
+                    <option value="withdraw">Tarik Modal (-)</option>
+                    <option value="set">Atur Ulang Saldo (=)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Jumlah (Rp)</label>
+                  <input id="cap-amount" type="number" min="0" required placeholder="1000000" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-bold" />
+                </div>
+              </div>
+              <input id="cap-note" type="text" placeholder="Keterangan mutasi (contoh: Tambahan modal pagi)" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm" />
+              <div class="flex justify-end">
+                <button type="submit" class="px-5 py-2.5 rounded-xl bg-bri-600 hover:bg-bri-700 text-white text-xs font-bold shadow">Simpan Mutasi</button>
+              </div>
+            </form>
+
+            <div class="glass-card rounded-2xl p-5">
+              <h3 class="text-sm font-bold text-slate-800 dark:text-white mb-3">Log Mutasi Saldo</h3>
+              <div id="capital-log-list" class="space-y-2 text-xs"></div>
+            </div>
+          </section>
+
+          <!-- PAGE 5: KELOLA USER (ADMIN) -->
+          <section id="page-users" class="hidden space-y-5">
+            <div>
+              <h2 class="text-xl font-extrabold text-slate-900 dark:text-white tracking-tight">Kelola Akun User / Kasir</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Tambahkan akun kasir untuk mencatat transaksi harian.</p>
+            </div>
+
+            <form id="user-form" class="glass-card rounded-2xl p-5 space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Nama Lengkap</label>
+                  <input id="user-fullname" type="text" required placeholder="Nama Kasir" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Username Login</label>
+                  <input id="user-username" type="text" required placeholder="contoh: kasir2" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Password Login</label>
+                  <input id="user-password" type="text" required placeholder="Min. 4 karakter" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm" />
+                </div>
+              </div>
+              <div class="flex justify-end">
+                <button type="submit" class="px-5 py-2.5 rounded-xl bg-bri-600 hover:bg-bri-700 text-white text-xs font-bold shadow">+ Tambah User</button>
+              </div>
+            </form>
+
+            <div class="glass-card rounded-2xl overflow-hidden">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-slate-100/80 dark:bg-slate-800/80 uppercase font-bold text-slate-600 dark:text-slate-300">
+                    <th class="px-4 py-3">Nama Lengkap</th>
+                    <th class="px-4 py-3">Username</th>
+                    <th class="px-4 py-3">Password</th>
+                    <th class="px-4 py-3">Status</th>
+                    <th class="px-4 py-3 text-center">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="users-table-body" class="divide-y divide-slate-200/70 dark:divide-slate-800"></tbody>
+              </table>
+              <div id="users-empty-state" class="hidden py-8 text-center text-xs text-slate-400">Belum ada akun kasir terdaftar.</div>
+            </div>
+          </section>
+
+          <!-- PAGE 6: PENGATURAN APLIKASI (ADMIN) -->
+          <section id="page-settings" class="hidden space-y-5">
+            <div>
+              <h2 class="text-xl font-extrabold text-slate-900 dark:text-white tracking-tight">Pengaturan Aplikasi</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Admin dapat mengubah judul aplikasi, identitas outlet, dan footer secara real-time.</p>
+            </div>
+
+            <form id="settings-form" class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Judul Aplikasi</label>
+                  <input id="set-title" type="text" required class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-bold" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Nama Agen / Outlet</label>
+                  <input id="set-outlet" type="text" required class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Subjudul / Tagline</label>
+                  <input id="set-subtitle" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Alamat Outlet</label>
+                  <input id="set-address" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">No. Telepon / WhatsApp</label>
+                  <input id="set-phone" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Teks Footer</label>
+                  <input id="set-footer" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm" />
+                </div>
+                <div class="sm:col-span-2 pt-2 border-t border-slate-200/80 dark:border-slate-800">
+                  <label class="block text-xs font-bold text-bri-600 dark:text-blue-400 mb-1.5">📢 Banner Informasi Live (Tampil di Admin &amp; User)</label>
+                  <input id="set-banner" type="text" placeholder="Contoh: Promo transfer gratis biaya admin setiap Jumat!" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm" />
+                  <label class="inline-flex items-center gap-2 mt-2.5 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer">
+                    <input id="set-banner-active" type="checkbox" class="w-4 h-4 rounded accent-bri-600" />
+                    Tampilkan Banner di halaman Admin &amp; User
+                  </label>
+                </div>
+                <div class="sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-slate-200/80 dark:border-slate-800">
+                  <div>
+                    <label class="block text-xs font-bold text-bri-600 dark:text-blue-400 mb-1.5">🖼️ Upload Logo Aplikasi</label>
+                    <input id="set-logo-file" type="file" accept="image/*" class="w-full text-xs file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-bri-50 file:text-bri-600 hover:file:bg-bri-100" />
+                    <div class="mt-2 flex items-center gap-3">
+                      <img id="set-logo-preview" src="" alt="Preview Logo" class="hidden w-12 h-12 rounded-xl object-cover border border-slate-200 dark:border-slate-700" />
+                      <button id="clear-logo-btn" type="button" class="hidden px-2.5 py-1 rounded-lg bg-red-50 text-red-600 text-[11px] font-bold">Hapus Logo</button>
+                    </div>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-bri-600 dark:text-blue-400 mb-1.5">🖼️ Upload Gambar Banner Live</label>
+                    <input id="set-banner-file" type="file" accept="image/*" class="w-full text-xs file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-bri-50 file:text-bri-600 hover:file:bg-bri-100" />
+                    <div class="mt-2 flex items-center gap-3">
+                      <img id="set-banner-preview" src="" alt="Preview Banner" class="hidden h-12 w-28 rounded-xl object-cover border border-slate-200 dark:border-slate-700" />
+                      <button id="clear-banner-img-btn" type="button" class="hidden px-2.5 py-1 rounded-lg bg-red-50 text-red-600 text-[11px] font-bold">Hapus Gambar</button>
+                    </div>
+                  </div>
+                  <div class="sm:col-span-2 pt-3 border-t border-slate-200/80 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label class="block text-xs font-bold text-bri-600 dark:text-blue-400 mb-1.5">✨ Background Batik Elegan</label>
+                      <select id="set-bg-style" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold outline-none focus:ring-2 focus:ring-bri-600">
+                        <option value="none">Polos Modern (Default)</option>
+                        <option value="batik-kawung">Batik Kawung Klasik</option>
+                        <option value="batik-parang">Batik Parang Elegan</option>
+                        <option value="batik-megamendung">Batik Mega Mendung</option>
+                        <option value="custom">Upload Gambar Background Sendiri</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="block text-xs font-bold text-bri-600 dark:text-blue-400 mb-1.5">🖼️ Upload Background Custom</label>
+                      <input id="set-bg-file" type="file" accept="image/*" class="w-full text-xs file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-bri-50 file:text-bri-600 hover:file:bg-bri-100" />
+                      <div class="mt-2 flex items-center gap-3">
+                        <img id="set-bg-preview" src="" alt="Preview Background" class="hidden h-10 w-20 rounded-lg object-cover border border-slate-200 dark:border-slate-700" />
+                        <button id="clear-bg-btn" type="button" class="hidden px-2.5 py-1 rounded-lg bg-red-50 text-red-600 text-[11px] font-bold">Hapus BG</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="flex justify-end pt-2">
+                <button type="submit" class="px-6 py-2.5 rounded-xl bg-bri-600 hover:bg-bri-700 text-white text-xs font-bold shadow-lg shadow-bri-600/25">Simpan Pengaturan</button>
+              </div>
+            </form>
+          </section>
+        </main>
+
+        <footer class="px-6 py-4 text-center text-[11px] text-slate-400">
+          <span id="app-footer-text">© 2026 BRILink Pro</span>
+        </footer>
+      </div>
+
+      <!-- Mobile Bottom Navigation Bar -->
+      <nav id="mobile-bottom-nav" class="fixed bottom-0 left-0 right-0 z-40 glass-nav px-2 py-1.5 items-center justify-around shadow-lg"></nav>
+    </div>
+
+    <!-- Modal Pop-up Konfirmasi & Sukses -->
+    <div id="custom-modal" class="hidden fixed inset-0 z-[99998] bg-slate-950/50 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="glass-card w-full max-w-xs rounded-2xl p-6 text-center shadow-2xl animate-pop">
+        <div id="modal-icon" class="w-12 h-12 rounded-full mx-auto mb-3 flex items-center justify-center text-2xl bg-emerald-100 text-emerald-600">✓</div>
+        <h3 id="modal-title" class="text-base font-extrabold text-slate-900 dark:text-white">BERHASIL</h3>
+        <p id="modal-message" class="text-xs text-slate-500 dark:text-slate-300 mt-1.5">Data berhasil disimpan.</p>
+        <div id="modal-actions" class="mt-5 flex gap-2 justify-center"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN MODULE SCRIPT -->
+  <script type="module">
+    // KONFIGURASI APLIKASI
+    const IS_PREVIEW = false; // Ubah menjadi false SAAT DEPLOY / PUBLISH agar terhubung murni ke Firebase tanpa data dummy
+
+    // PASTE FIREBASE CONFIG ANDA DI SINI
+const firebaseConfig = {
+  apiKey: "AIzaSyCZjPjZlAoS9qTIpedZRK6vNLsKe9kDZUw",
+  authDomain: "nilaibaru.firebaseapp.com",
+  projectId: "nilaibaru",
+  storageBucket: "nilaibaru.firebasestorage.app",
+  messagingSenderId: "18630002393",
+  appId: "1:18630002393:web:bfb13d8a258cf40a9360c8"
+};
+
+    let fbApp, fbAuth, fbDb, firestoreMod, authMod;
+
+    // Register Service Worker dinamis menggunakan Blob (PWA 1-File)
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      const swCode = `
+        self.addEventListener('install', () => self.skipWaiting());
+        self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+        self.addEventListener('fetch', e => {});
+      `;
+      const blob = new Blob([swCode], { type: 'application/javascript' });
+      navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(() => {});
+    }
+
+    // STATE APLIKASI (In-Memory murni)
+    const state = {
+      session: null,
+      loginMode: 'user',
+      activePage: 'dashboard',
+      config: {
+        appTitle: 'BRILink Pro',
+        appSubtitle: 'Sistem Pembukuan & Manajemen Agen Modern',
+        outletName: 'Agen BRILink',
+        address: '',
+        phone: '',
+        footerText: '© 2026 BRILink Pro — Pembukuan Digital',
+        bannerText: '',
+        bannerActive: false,
+        logoUrl: '',
+        bannerImageUrl: '',
+        bgStyle: 'batik-kawung',
+        bgImageUrl: ''
+      },
+      balances: { cashBalance: 0, bankBalance: 0 },
+      users: [],
+      transactions: [],
+      capitalLogs: []
+    };
+
+    const NAV_ITEMS = [
+      { id: 'dashboard', label: 'Dashboard', icon: '📊', roles: ['admin', 'user'] },
+      { id: 'transaksi', label: 'Catat', icon: '➕', roles: ['admin', 'user'] },
+      { id: 'riwayat', label: 'Riwayat', icon: '📋', roles: ['admin', 'user'] },
+      { id: 'modal', label: 'Modal', icon: '💰', roles: ['admin'] },
+      { id: 'users', label: 'Kasir', icon: '👥', roles: ['admin'] },
+      { id: 'settings', label: 'Setelan', icon: '⚙️', roles: ['admin'] }
+    ];
+
+    // Helper Format & Utility
+    const todayStr = () => new Date().toISOString().slice(0, 10);
+    const formatRp = (num) => 'Rp ' + Number(num || 0).toLocaleString('id-ID');
+    const formatRibuan = (val) => {
+      const digits = String(val || '').replace(/\D/g, '');
+      return digits ? Number(digits).toLocaleString('id-ID') : '';
+    };
+    const parseRibuan = (val) => Number(String(val || '').replace(/\D/g, '')) || 0;
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isDark = html.classList.toggle('dark');
+      const label = isDark ? '☀️ Terang' : '🌙 Gelap';
+      const btn = document.getElementById('theme-toggle-btn');
+      const loginBtn = document.getElementById('theme-toggle-login');
+      const mobBtn = document.getElementById('theme-toggle-mobile');
+      if (btn) btn.textContent = label;
+      if (loginBtn) loginBtn.textContent = isDark ? '☀️ Mode Terang' : '🌙 Mode Gelap';
+      if (mobBtn) mobBtn.textContent = isDark ? '☀️' : '🌙';
+    }
+
+    function showModal({ title = 'BERHASIL', message = '', icon = '✓', iconClass = 'bg-emerald-100 text-emerald-600', confirmText = 'OK', cancelText = '', onConfirm = null }) {
+      const modal = document.getElementById('custom-modal');
+      const iconEl = document.getElementById('modal-icon');
+      iconEl.textContent = icon;
+      iconEl.className = `w-12 h-12 rounded-full mx-auto mb-3 flex items-center justify-center text-2xl ${iconClass}`;
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-message').textContent = message;
+
+      const actions = document.getElementById('modal-actions');
+      actions.innerHTML = '';
+      if (cancelText) {
+        const cancelBtn = document.createElement('button');
+        cancelBtn.type = 'button';
+        cancelBtn.className = 'px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-600 dark:text-slate-300';
+        cancelBtn.textContent = cancelText;
+        cancelBtn.onclick = () => modal.classList.add('hidden');
+        actions.appendChild(cancelBtn);
+      }
+      const okBtn = document.createElement('button');
+      okBtn.type = 'button';
+      okBtn.className = 'px-5 py-2 rounded-xl bg-bri-600 hover:bg-bri-700 text-white text-xs font-bold';
+      okBtn.textContent = confirmText;
+      okBtn.onclick = async () => {
+        modal.classList.add('hidden');
+        if (typeof onConfirm === 'function') await onConfirm();
+      };
+      actions.appendChild(okBtn);
+      modal.classList.remove('hidden');
+    }
+
+    async function runLoader() {
+      const overlay = document.getElementById('loading-overlay');
+      const bar = document.getElementById('loader-bar');
+      const pct = document.getElementById('loader-percent');
+      for (let i = 0; i <= 100; i += 5) {
+        bar.style.width = i + '%';
+        pct.textContent = i + '%';
+        await new Promise(r => setTimeout(r, 45));
+      }
+      await new Promise(r => setTimeout(r, 150));
+      overlay.style.opacity = '0';
+      setTimeout(() => overlay.classList.add('hidden'), 300);
+    }
+
+    async function initFirebase() {
+      if (IS_PREVIEW) return;
+      const appMod = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
+      authMod = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js');
+      firestoreMod = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
+      fbApp = appMod.initializeApp(firebaseConfig);
+      fbAuth = authMod.getAuth(fbApp);
+      fbDb = firestoreMod.getFirestore(fbApp);
+    }
+
+    async function loadFirestoreData() {
+      if (IS_PREVIEW || !fbDb) return;
+      const { doc, getDoc, collection, getDocs } = firestoreMod;
+      try {
+        const cfgSnap = await getDoc(doc(fbDb, 'settings', 'app_config'));
+        if (cfgSnap.exists()) state.config = { ...state.config, ...cfgSnap.data() };
+
+        const balSnap = await getDoc(doc(fbDb, 'settings', 'balances'));
+        if (balSnap.exists()) state.balances = { ...state.balances, ...balSnap.data() };
+
+        const txSnap = await getDocs(collection(fbDb, 'transactions'));
+        state.transactions = txSnap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+
+        if (state.session?.role === 'admin') {
+          const usrSnap = await getDocs(collection(fbDb, 'users'));
+          state.users = usrSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+
+          const capSnap = await getDocs(collection(fbDb, 'capital_logs'));
+          state.capitalLogs = capSnap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+        }
+        applyBranding();
+      } catch (err) {
+        console.error('Firestore load error:', err);
+      }
+    }
+
+    // Data Dummy HANYA dimuat jika IS_PREVIEW === true
+    function initPreviewDummyData() {
+      if (!IS_PREVIEW) return;
+      state.config = {
+        appTitle: 'BRILink Berkah Jaya',
+        appSubtitle: 'Layanan Tarik Tunai, Transfer & PPOB Cepat',
+        outletName: 'Agen BRILink Berkah',
+        address: 'Jl. Raya Cianjur No. 12',
+        phone: '0812-3456-7890',
+        footerText: '© 2026 BRILink Berkah Jaya',
+        bannerText: 'Selamat datang di BRILink Berkah Jaya! Pastikan cek ulang nominal & nomor tujuan sebelum proses.',
+        bannerActive: true,
+        logoUrl: '',
+        bannerImageUrl: '',
+        bgStyle: 'batik-kawung',
+        bgImageUrl: ''
+      };
+      state.balances = { cashBalance: 5500000, bankBalance: 12500000 };
+      state.users = [
+        { id: 'u1', username: 'kasir1', password: '123456', fullName: 'Siti Rahma', role: 'user', status: 'active' }
+      ];
+      const today = todayStr();
+      state.transactions = [
+        {
+          id: 'tx1', date: today, timestamp: Date.now() - 3600000,
+          type: 'Tarik Tunai', customerName: 'Andi Wijaya', accountNumber: '0023-01-xxxx',
+          nominal: 500000, adminFee: 5000, bankFee: 0, profit: 5000,
+          note: 'Tarik tunai ATM', createdBy: 'Siti Rahma'
+        }
+      ];
+    }
+
+    // Sinkronisasi Identitas Aplikasi (Judul, Outlet, Footer, Banner, Logo)
+    function applyBranding() {
+      document.title = `${state.config.appTitle} - Pembukuan BRILink`;
+      document.getElementById('loader-title').textContent = state.config.appTitle;
+      document.getElementById('login-app-title').textContent = state.config.appTitle;
+      document.getElementById('login-app-subtitle').textContent = state.config.appSubtitle;
+      document.getElementById('login-footer-text').textContent = state.config.footerText;
+      document.getElementById('sidebar-app-title').textContent = state.config.appTitle;
+      document.getElementById('sidebar-outlet-name').textContent = state.config.outletName;
+      document.getElementById('mobile-app-title').textContent = state.config.appTitle;
+      document.getElementById('app-footer-text').textContent = state.config.footerText;
+      document.getElementById('dash-subtitle').textContent = state.config.appSubtitle;
+
+      document.getElementById('set-title').value = state.config.appTitle || '';
+      document.getElementById('set-outlet').value = state.config.outletName || '';
+      document.getElementById('set-subtitle').value = state.config.appSubtitle || '';
+      document.getElementById('set-address').value = state.config.address || '';
+      document.getElementById('set-phone').value = state.config.phone || '';
+      document.getElementById('set-footer').value = state.config.footerText || '';
+      document.getElementById('set-banner').value = state.config.bannerText || '';
+      document.getElementById('set-banner-active').checked = Boolean(state.config.bannerActive);
+      const bgSelect = document.getElementById('set-bg-style');
+      if (bgSelect) bgSelect.value = state.config.bgStyle || 'none';
+
+      // Terapkan Background Batik / Custom
+      const appRoot = document.getElementById('app-root');
+      const bgPrev = document.getElementById('set-bg-preview');
+      const clearBgBtn = document.getElementById('clear-bg-btn');
+      const bgStyle = state.config.bgStyle || 'none';
+      const bgImageUrl = state.config.bgImageUrl || '';
+      const BATIK_SVG = {
+        'batik-kawung': `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%2300529c' stroke-opacity='0.08' stroke-width='1.5'%3E%3Ccircle cx='40' cy='20' r='16'/%3E%3Ccircle cx='40' cy='60' r='16'/%3E%3Ccircle cx='20' cy='40' r='16'/%3E%3Ccircle cx='60' cy='40' r='16'/%3E%3Ccircle cx='40' cy='40' r='4' fill='%23f37021' fill-opacity='0.08'/%3E%3C/g%3E%3C/svg%3E")`,
+        'batik-parang': `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Cpath d='M0 60 L60 0 M-15 15 L15 -15 M45 75 L75 45' stroke='%2300529c' stroke-opacity='0.08' stroke-width='2'/%3E%3Ccircle cx='30' cy='30' r='6' fill='none' stroke='%23f37021' stroke-opacity='0.08' stroke-width='1.5'/%3E%3C/svg%3E")`,
+        'batik-megamendung': `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60' viewBox='0 0 120 60'%3E%3Cpath d='M0 30 Q30 0 60 30 T120 30' fill='none' stroke='%2300529c' stroke-opacity='0.09' stroke-width='2'/%3E%3Cpath d='M0 45 Q30 15 60 45 T120 45' fill='none' stroke='%23f37021' stroke-opacity='0.07' stroke-width='1.5'/%3E%3C/svg%3E")`
+      };
+      if (bgPrev && clearBgBtn) {
+        if (bgImageUrl) {
+          bgPrev.src = bgImageUrl;
+          bgPrev.classList.remove('hidden');
+          clearBgBtn.classList.remove('hidden');
+        } else {
+          bgPrev.classList.add('hidden');
+          clearBgBtn.classList.add('hidden');
+        }
+      }
+      if (appRoot) {
+        appRoot.classList.remove('has-batik', 'batik-custom');
+        if (bgStyle === 'custom' && bgImageUrl) {
+          appRoot.style.backgroundImage = `linear-gradient(rgba(248,250,252,0.72), rgba(248,250,252,0.72)), url("${bgImageUrl}")`;
+          appRoot.classList.add('batik-custom');
+        } else if (BATIK_SVG[bgStyle]) {
+          appRoot.style.backgroundImage = BATIK_SVG[bgStyle];
+          appRoot.classList.add('has-batik');
+        } else {
+          appRoot.style.backgroundImage = '';
+        }
+      }
+
+      // Update Logo Aplikasi (kecuali loading screen agar tidak bertumpuk dengan animasi uang)
+      const logoPrev = document.getElementById('set-logo-preview');
+      const clearLogoBtn = document.getElementById('clear-logo-btn');
+      const logoUrl = state.config.logoUrl || '';
+      if (logoUrl) {
+        logoPrev.src = logoUrl;
+        logoPrev.classList.remove('hidden');
+        clearLogoBtn.classList.remove('hidden');
+      } else {
+        logoPrev.classList.add('hidden');
+        clearLogoBtn.classList.add('hidden');
+      }
+      document.querySelectorAll('#login-view .w-14.h-14, #desktop-sidebar .w-10.h-10, header .w-9.h-9').forEach(el => {
+        if (logoUrl) {
+          el.innerHTML = `<img src="${logoUrl}" alt="Logo" class="w-full h-full object-cover rounded-xl" />`;
+          el.classList.add('overflow-hidden');
+        } else if (el.classList.contains('w-14')) {
+          el.innerHTML = `<svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`;
+        } else {
+          el.innerHTML = 'BL';
+        }
+      });
+
+      // Live Banner (Teks dan/atau Gambar)
+      const bannerEl = document.getElementById('live-banner');
+      const bannerImgEl = document.getElementById('live-banner-img');
+      const bannerTextWrap = document.getElementById('live-banner-text-wrap');
+      const bannerTextEl = document.getElementById('live-banner-text');
+      const bannerPrev = document.getElementById('set-banner-preview');
+      const clearBannerImgBtn = document.getElementById('clear-banner-img-btn');
+
+      const hasImg = Boolean(state.config.bannerImageUrl);
+      const hasTxt = Boolean(state.config.bannerText);
+      if (hasImg) {
+        bannerPrev.src = state.config.bannerImageUrl;
+        bannerPrev.classList.remove('hidden');
+        clearBannerImgBtn.classList.remove('hidden');
+      } else {
+        bannerPrev.classList.add('hidden');
+        clearBannerImgBtn.classList.add('hidden');
+      }
+
+      if (state.config.bannerActive && (hasTxt || hasImg)) {
+        bannerImgEl.classList.toggle('hidden', !hasImg);
+        if (hasImg) bannerImgEl.src = state.config.bannerImageUrl;
+        bannerTextWrap.classList.toggle('hidden', !hasTxt);
+        bannerTextEl.textContent = state.config.bannerText;
+        bannerEl.classList.remove('hidden');
+      } else {
+        bannerEl.classList.add('hidden');
+      }
+    }
+
+    // Helper Cetak Struk Thermal / Bluetooth (58mm)
+    function printReceipt(tx) {
+      const win = window.open('', '_blank', 'width=360,height=600');
+      if (!win) {
+        return showModal({ title: 'Pop-up Diblokir', message: 'Izinkan pop-up browser untuk mencetak struk thermal/Bluetooth.', icon: '!', iconClass: 'bg-amber-100 text-amber-600' });
+      }
+      const totalBayar = tx.type === 'Tarik Tunai' ? tx.nominal : (tx.nominal + tx.adminFee);
+      win.document.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <meta charset="UTF-8" />
+          <title>Struk ${tx.type}</title>
+          <style>
+            @page { size: 58mm auto; margin: 2mm; }
+            body { font-family: 'Courier New', monospace; width: 54mm; margin: 0 auto; font-size: 11px; color: #000; }
+            .center { text-align: center; }
+            .bold { font-weight: bold; }
+            .line { border-top: 1px dashed #000; margin: 6px 0; }
+            .row { display: flex; justify-content: space-between; margin: 3px 0; }
+          </style>
+        </head>
+        <body>
+          <div class="center">
+            ${state.config.logoUrl ? `<img src="${state.config.logoUrl}" style="width:36px;height:36px;object-fit:cover;border-radius:6px;margin-bottom:4px;" /><br/>` : ''}
+            <div class="bold" style="font-size:13px;">${state.config.outletName || state.config.appTitle}</div>
+            ${state.config.address ? `<div>${state.config.address}</div>` : ''}
+            ${state.config.phone ? `<div>HP/WA: ${state.config.phone}</div>` : ''}
+          </div>
+          <div class="line"></div>
+          <div class="row"><span>Tanggal</span><span>${tx.date}</span></div>
+          <div class="row"><span>Kasir</span><span>${tx.createdBy || '-'}</span></div>
+          <div class="row"><span>Layanan</span><span class="bold">${tx.type}</span></div>
+          ${tx.customerName && tx.customerName !== 'Umum' ? `<div class="row"><span>Pelanggan</span><span>${tx.customerName}</span></div>` : ''}
+          ${tx.accountNumber ? `<div class="row"><span>No.Rek/ID</span><span>${tx.accountNumber}</span></div>` : ''}
+          <div class="line"></div>
+          <div class="row"><span>Nominal</span><span>${formatRp(tx.nominal)}</span></div>
+          <div class="row"><span>Biaya Admin</span><span>${formatRp(tx.adminFee)}</span></div>
+          <div class="line"></div>
+          <div class="row bold" style="font-size:12px;"><span>TOTAL</span><span>${formatRp(totalBayar)}</span></div>
+          ${tx.note ? `<div style="margin-top:4px;">Catatan: ${tx.note}</div>` : ''}
+          <div class="line"></div>
+          <div class="center" style="margin-top:6px;">Terima Kasih Atas Kunjungan Anda</div>
+          <script>window.onload = function(){ window.print(); setTimeout(function(){ window.close(); }, 600); };<\/script>
+        </body>
+        </html>
+      `);
+      win.document.close();
+    }
+
+    // Helper Ekspor Excel
+    function exportTransactionsToExcel(list, fileLabel) {
+      if (!list.length) {
+        return showModal({ title: 'Kosong', message: 'Tidak ada data transaksi pada periode yang dipilih.', icon: '!', iconClass: 'bg-amber-100 text-amber-600' });
+      }
+      const rows = list.map(t => ({
+        Tanggal: t.date,
+        Layanan: t.type,
+        Pelanggan: t.customerName || 'Umum',
+        'No Rek/ID': t.accountNumber || '-',
+        Nominal: t.nominal,
+        'Biaya Admin': t.adminFee,
+        'Potongan Bank': t.bankFee,
+        Laba: t.profit,
+        Kasir: t.createdBy || '-',
+        Catatan: t.note || ''
+      }));
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Rekap');
+      XLSX.writeFile(wb, `Rekap_BRILink_${fileLabel}.xlsx`);
+    }
+
+    function renderNavigation() {
+      const role = state.session?.role || 'user';
+      const allowed = NAV_ITEMS.filter(n => n.roles.includes(role));
+
+      const sidebar = document.getElementById('sidebar-nav-items');
+      sidebar.innerHTML = allowed.map(n => `
+        <button type="button" data-nav="${n.id}" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition ${state.activePage === n.id ? 'bg-bri-600 text-white shadow-md shadow-bri-600/20' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'}">
+          <span class="text-base">${n.icon}</span>
+          <span>${n.label}</span>
+        </button>
+      `).join('');
+
+      const bottom = document.getElementById('mobile-bottom-nav');
+      bottom.innerHTML = allowed.map(n => `
+        <button type="button" data-nav="${n.id}" class="flex flex-col items-center justify-center px-2.5 py-1.5 rounded-xl text-[10px] font-bold transition ${state.activePage === n.id ? 'text-bri-600 dark:text-blue-400 bg-bri-50 dark:bg-slate-800' : 'text-slate-500 dark:text-slate-400'}">
+          <span class="text-base leading-none mb-0.5">${n.icon}</span>
+          <span>${n.label}</span>
+        </button>
+      `).join('');
+
+      document.querySelectorAll('[data-nav]').forEach(btn => {
+        btn.onclick = () => navigateTo(btn.getAttribute('data-nav'));
+      });
+    }
+
+    function navigateTo(pageId) {
+      const role = state.session?.role || 'user';
+      const item = NAV_ITEMS.find(n => n.id === pageId);
+      if (!item || !item.roles.includes(role)) pageId = 'dashboard';
+
+      state.activePage = pageId;
+      NAV_ITEMS.forEach(n => {
+        const el = document.getElementById(`page-${n.id}`);
+        if (el) el.classList.toggle('hidden', n.id !== pageId);
+      });
+      renderNavigation();
+      renderAllViews();
+    }
+
+    function renderAllViews() {
+      const today = todayStr();
+      const todayTx = state.transactions.filter(t => t.date === today);
+      const todayProfit = todayTx.reduce((s, t) => s + (Number(t.profit) || 0), 0);
+      const allProfit = state.transactions.reduce((s, t) => s + (Number(t.profit) || 0), 0);
+
+      document.getElementById('kpi-cash').textContent = formatRp(state.balances.cashBalance);
+      document.getElementById('kpi-bank').textContent = formatRp(state.balances.bankBalance);
+      document.getElementById('kpi-today-count').textContent = todayTx.length;
+      document.getElementById('kpi-profit').textContent = formatRp(todayProfit);
+      document.getElementById('kpi-total-asset').textContent = formatRp((Number(state.balances.cashBalance) || 0) + (Number(state.balances.bankBalance) || 0));
+      document.getElementById('kpi-all-profit').textContent = formatRp(allProfit);
+
+      document.getElementById('modal-cash-display').textContent = formatRp(state.balances.cashBalance);
+      document.getElementById('modal-bank-display').textContent = formatRp(state.balances.bankBalance);
+
+      const recentEl = document.getElementById('dash-recent-list');
+      const recent = state.transactions.slice(0, 5);
+      recentEl.innerHTML = recent.length ? recent.map(t => `
+        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/50 dark:border-slate-700/50">
+          <div class="min-w-0">
+            <p class="text-xs font-bold text-slate-800 dark:text-white truncate">${t.type} — ${t.customerName || 'Umum'}</p>
+            <p class="text-[10px] text-slate-500 dark:text-slate-400">${t.date} • Kasir: ${t.createdBy || '-'}</p>
+          </div>
+          <div class="text-right shrink-0 ml-3">
+            <p class="text-xs font-extrabold text-slate-900 dark:text-white">${formatRp(t.nominal)}</p>
+            <div class="flex items-center justify-end gap-2 mt-0.5">
+              <p class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">+${formatRp(t.profit)}</p>
+              <button type="button" data-print-recent="${t.id}" class="text-[10px] font-bold text-bri-600 dark:text-blue-400 hover:underline">🖨️ Struk</button>
+            </div>
+          </div>
+        </div>
+      `).join('') : '<p class="text-xs text-slate-400 text-center py-6">Belum ada transaksi tercatat.</p>';
+
+      recentEl.querySelectorAll('[data-print-recent]').forEach(btn => {
+        btn.onclick = () => {
+          const tx = state.transactions.find(x => x.id === btn.getAttribute('data-print-recent'));
+          if (tx) printReceipt(tx);
+        };
+      });
+
+      renderTransactionsTable();
+      renderCapitalLogs();
+      renderUsersTable();
+    }
+
+    function renderTransactionsTable() {
+      const q = (document.getElementById('filter-search').value || '').toLowerCase();
+      const dFilter = document.getElementById('filter-date').value;
+      const tFilter = document.getElementById('filter-type').value;
+      const isAdmin = state.session?.role === 'admin';
+
+      const rekapPanel = document.getElementById('admin-rekap-panel');
+      if (rekapPanel) rekapPanel.classList.toggle('hidden', !isAdmin);
+
+      const filtered = state.transactions.filter(t => {
+        const matchQ = !q || `${t.customerName} ${t.accountNumber} ${t.note} ${t.type}`.toLowerCase().includes(q);
+        const matchD = !dFilter || t.date === dFilter;
+        const matchT = !tFilter || t.type === tFilter;
+        return matchQ && matchD && matchT;
+      });
+
+      const tbody = document.getElementById('tx-table-body');
+      const empty = document.getElementById('tx-empty-state');
+      if (!filtered.length) {
+        tbody.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+      tbody.innerHTML = filtered.map(t => `
+        <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40">
+          <td class="px-4 py-3 whitespace-nowrap">${t.date}</td>
+          <td class="px-4 py-3 font-semibold text-bri-600 dark:text-blue-400 whitespace-nowrap">${t.type}</td>
+          <td class="px-4 py-3">${t.customerName || 'Umum'}</td>
+          <td class="px-4 py-3 text-right font-bold whitespace-nowrap">${formatRp(t.nominal)}</td>
+          <td class="px-4 py-3 text-right font-bold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">${formatRp(t.profit)}</td>
+          <td class="px-4 py-3 whitespace-nowrap">${t.createdBy || '-'}</td>
+          <td class="px-4 py-3 text-center whitespace-nowrap">
+            <div class="inline-flex items-center gap-1.5">
+              <button type="button" data-print-tx="${t.id}" class="px-2 py-1 rounded-lg bg-blue-50 text-bri-600 dark:bg-blue-900/30 dark:text-blue-300 text-[10px] font-bold hover:bg-blue-100">🖨️ Struk</button>
+              ${isAdmin ? `<button type="button" data-del-tx="${t.id}" class="px-2 py-1 rounded-lg bg-red-50 text-red-600 dark:bg-red-900/30 dark:text-red-300 text-[10px] font-bold hover:bg-red-100">Hapus</button>` : ''}
+            </div>
+          </td>
+        </tr>
+      `).join('');
+
+      tbody.querySelectorAll('[data-print-tx]').forEach(btn => {
+        btn.onclick = () => {
+          const tx = state.transactions.find(x => x.id === btn.getAttribute('data-print-tx'));
+          if (tx) printReceipt(tx);
+        };
+      });
+
+      if (isAdmin) {
+        tbody.querySelectorAll('[data-del-tx]').forEach(btn => {
+          btn.onclick = () => deleteTransaction(btn.getAttribute('data-del-tx'));
+        });
+      }
+    }
+
+    async function deleteTransaction(id) {
+      showModal({
+        title: 'Hapus Transaksi?',
+        message: 'Data transaksi akan dihapus permanen dari pembukuan.',
+        icon: '!',
+        iconClass: 'bg-red-100 text-red-600',
+        confirmText: 'Hapus',
+        cancelText: 'Batal',
+        onConfirm: async () => {
+          if (!IS_PREVIEW && fbDb) {
+            const { doc, deleteDoc } = firestoreMod;
+            await deleteDoc(doc(fbDb, 'transactions', id));
+          }
+          state.transactions = state.transactions.filter(t => t.id !== id);
+          renderAllViews();
+        }
+      });
+    }
+
+    function renderCapitalLogs() {
+      const el = document.getElementById('capital-log-list');
+      el.innerHTML = state.capitalLogs.length ? state.capitalLogs.map(l => `
+        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+          <div>
+            <p class="font-bold text-slate-800 dark:text-white">${l.target === 'cash' ? 'Kas Tunai' : 'Bank / Modal'} (${l.action === 'add' ? 'Tambah' : l.action === 'withdraw' ? 'Tarik' : 'Atur Ulang'})</p>
+            <p class="text-[10px] text-slate-500">${l.date} • ${l.note || '-'}</p>
+          </div>
+          <span class="font-extrabold ${l.action === 'withdraw' ? 'text-red-600' : 'text-emerald-600'}">${formatRp(l.amount)}</span>
+        </div>
+      `).join('') : '<p class="text-slate-400 text-center py-4">Belum ada log mutasi modal.</p>';
+    }
+
+    function renderUsersTable() {
+      const tbody = document.getElementById('users-table-body');
+      const empty = document.getElementById('users-empty-state');
+      if (!state.users.length) {
+        tbody.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+      tbody.innerHTML = state.users.map(u => `
+        <tr>
+          <td class="px-4 py-3 font-bold">${u.fullName}</td>
+          <td class="px-4 py-3"><code>${u.username}</code></td>
+          <td class="px-4 py-3"><code>${u.password}</code></td>
+          <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${u.status === 'active' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'}">${u.status === 'active' ? 'Aktif' : 'Nonaktif'}</span></td>
+          <td class="px-4 py-3 text-center">
+            <button type="button" data-del-user="${u.id}" class="px-2 py-1 rounded-lg bg-red-50 text-red-600 dark:bg-red-900/30 dark:text-red-300 text-[10px] font-bold">Hapus</button>
+          </td>
+        </tr>
+      `).join('');
+
+      tbody.querySelectorAll('[data-del-user]').forEach(btn => {
+        btn.onclick = async () => {
+          const id = btn.getAttribute('data-del-user');
+          if (!IS_PREVIEW && fbDb) {
+            const { doc, deleteDoc } = firestoreMod;
+            await deleteDoc(doc(fbDb, 'users', id));
+          }
+          state.users = state.users.filter(u => u.id !== id);
+          renderUsersTable();
+        };
+      });
+    }
+
+    async function enterApp(sessionUser) {
+      state.session = sessionUser;
+      document.getElementById('sidebar-user-name').textContent = sessionUser.fullName;
+      document.getElementById('sidebar-user-role').textContent = sessionUser.role === 'admin' ? 'ADMIN' : 'KASIR';
+      document.getElementById('sidebar-avatar').textContent = (sessionUser.fullName || 'U').charAt(0).toUpperCase();
+      document.getElementById('mobile-user-badge').textContent = `${sessionUser.fullName} (${sessionUser.role === 'admin' ? 'Admin' : 'Kasir'})`;
+
+      if (!IS_PREVIEW) await loadFirestoreData();
+
+      document.getElementById('login-view').classList.add('hidden');
+      document.getElementById('main-app-view').classList.remove('hidden');
+      navigateTo('dashboard');
+    }
+
+    function handleLogout() {
+      showModal({
+        title: 'Keluar Aplikasi?',
+        message: 'Apakah Anda yakin ingin mengakhiri sesi ini?',
+        icon: '?',
+        iconClass: 'bg-amber-100 text-amber-600',
+        confirmText: 'Ya, Keluar',
+        cancelText: 'Batal',
+        onConfirm: async () => {
+          if (!IS_PREVIEW && fbAuth) {
+            await authMod.signOut(fbAuth).catch(() => {});
+          }
+          state.session = null;
+          document.getElementById('main-app-view').classList.add('hidden');
+          document.getElementById('login-view').classList.remove('hidden');
+        }
+      });
+    }
+
+    function setupEvents() {
+      // Theme Toggle
+      ['theme-toggle-btn', 'theme-toggle-login', 'theme-toggle-mobile'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.onclick = toggleTheme;
+      });
+
+      // Toggle Lihat / Sembunyikan Password
+      const togglePwBtn = document.getElementById('toggle-password-btn');
+      if (togglePwBtn) {
+        togglePwBtn.onclick = () => {
+          const pwInput = document.getElementById('login-password');
+          const eyeOpen = document.getElementById('eye-open-icon');
+          const eyeClosed = document.getElementById('eye-closed-icon');
+          const isHidden = pwInput.type === 'password';
+          pwInput.type = isHidden ? 'text' : 'password';
+          eyeOpen.classList.toggle('hidden', isHidden);
+          eyeClosed.classList.toggle('hidden', !isHidden);
+        };
+      }
+
+      // Logout
+      ['logout-btn', 'logout-btn-mobile'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.onclick = handleLogout;
+      });
+
+      // Login Tab Switcher (User vs Admin)
+      const tabUser = document.getElementById('tab-login-user');
+      const tabAdmin = document.getElementById('tab-login-admin');
+      const idLabel = document.getElementById('login-id-label');
+      const idInput = document.getElementById('login-identifier');
+      const activeCls = 'py-2 text-xs font-bold rounded-lg transition-all bg-white dark:bg-slate-700 text-bri-600 dark:text-white shadow-sm';
+      const inactiveCls = 'py-2 text-xs font-bold rounded-lg transition-all text-slate-500 dark:text-slate-400';
+
+      tabUser.onclick = () => {
+        state.loginMode = 'user';
+        tabUser.className = activeCls;
+        tabAdmin.className = inactiveCls;
+        idLabel.textContent = 'Username Kasir';
+        idInput.type = 'text';
+        idInput.placeholder = 'Masukkan username';
+      };
+      tabAdmin.onclick = () => {
+        state.loginMode = 'admin';
+        tabAdmin.className = activeCls;
+        tabUser.className = inactiveCls;
+        idLabel.textContent = 'Email Admin';
+        idInput.type = 'email';
+        idInput.placeholder = 'contoh@email.com';
+      };
+
+      // Export Excel (Tombol Utama)
+      document.getElementById('export-excel-btn').onclick = () => {
+        exportTransactionsToExcel(state.transactions, `Semua_${todayStr()}`);
+      };
+
+      // Download Rekap Admin (Per Hari, Per Minggu, Per Bulan, Bebas)
+      document.getElementById('rekap-daily-btn').onclick = () => {
+        const t = todayStr();
+        exportTransactionsToExcel(state.transactions.filter(x => x.date === t), `Harian_${t}`);
+      };
+      document.getElementById('rekap-weekly-btn').onclick = () => {
+        const now = new Date();
+        const start = new Date(now);
+        start.setDate(now.getDate() - 6);
+        const sStr = start.toISOString().slice(0, 10);
+        const eStr = todayStr();
+        exportTransactionsToExcel(state.transactions.filter(x => x.date >= sStr && x.date <= eStr), `Mingguan_${sStr}_sd_${eStr}`);
+      };
+      document.getElementById('rekap-monthly-btn').onclick = () => {
+        const monthPrefix = todayStr().slice(0, 7);
+        exportTransactionsToExcel(state.transactions.filter(x => (x.date || '').startsWith(monthPrefix)), `Bulanan_${monthPrefix}`);
+      };
+      document.getElementById('rekap-custom-btn').onclick = () => {
+        const sStr = document.getElementById('rekap-start-date').value;
+        const eStr = document.getElementById('rekap-end-date').value;
+        if (!sStr || !eStr) {
+          return showModal({ title: 'Pilih Tanggal', message: 'Isi tanggal mulai dan tanggal akhir terlebih dahulu.', icon: '!', iconClass: 'bg-amber-100 text-amber-600' });
+        }
+        exportTransactionsToExcel(state.transactions.filter(x => x.date >= sStr && x.date <= eStr), `Bebas_${sStr}_sd_${eStr}`);
+      };
+
+      // Upload Gambar Logo & Banner
+      const readImageAsDataUrl = (file, cb) => {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => cb(reader.result);
+        reader.readAsDataURL(file);
+      };
+      document.getElementById('set-logo-file').onchange = (e) => {
+        readImageAsDataUrl(e.target.files[0], (dataUrl) => {
+          state.config.logoUrl = dataUrl;
+          applyBranding();
+        });
+      };
+      document.getElementById('clear-logo-btn').onclick = () => {
+        state.config.logoUrl = '';
+        document.getElementById('set-logo-file').value = '';
+        applyBranding();
+      };
+      document.getElementById('set-banner-file').onchange = (e) => {
+        readImageAsDataUrl(e.target.files[0], (dataUrl) => {
+          state.config.bannerImageUrl = dataUrl;
+          state.config.bannerActive = true;
+          applyBranding();
+        });
+      };
+      document.getElementById('clear-banner-img-btn').onclick = () => {
+        state.config.bannerImageUrl = '';
+        document.getElementById('set-banner-file').value = '';
+        applyBranding();
+      };
+
+      // Pilih / Upload Background Batik
+      document.getElementById('set-bg-style').onchange = (e) => {
+        state.config.bgStyle = e.target.value;
+        applyBranding();
+      };
+      document.getElementById('set-bg-file').onchange = (e) => {
+        readImageAsDataUrl(e.target.files[0], (dataUrl) => {
+          state.config.bgImageUrl = dataUrl;
+          state.config.bgStyle = 'custom';
+          applyBranding();
+        });
+      };
+      document.getElementById('clear-bg-btn').onclick = () => {
+        state.config.bgImageUrl = '';
+        state.config.bgStyle = 'batik-kawung';
+        document.getElementById('set-bg-file').value = '';
+        applyBranding();
+      };
+
+      // Hitung estimasi profit otomatis & format titik ribuan saat mengetik
+      const calcProfit = () => {
+        const fee = parseRibuan(document.getElementById('tx-admin-fee').value);
+        const bank = parseRibuan(document.getElementById('tx-bank-fee').value);
+        document.getElementById('tx-profit-preview').textContent = formatRp(fee - bank);
+      };
+      ['tx-nominal', 'tx-admin-fee', 'tx-bank-fee'].forEach(fieldId => {
+        const el = document.getElementById(fieldId);
+        el.oninput = () => {
+          el.value = formatRibuan(el.value);
+          calcProfit();
+        };
+      });
+
+      // Live preview banner saat Admin mengetik
+      const updateBannerLive = () => {
+        state.config.bannerText = document.getElementById('set-banner').value.trim();
+        state.config.bannerActive = document.getElementById('set-banner-active').checked;
+        applyBranding();
+      };
+      document.getElementById('set-banner').oninput = updateBannerLive;
+      document.getElementById('set-banner-active').onchange = updateBannerLive;
+
+      // Filter Riwayat
+      document.getElementById('filter-search').oninput = renderTransactionsTable;
+      document.getElementById('filter-date').onchange = renderTransactionsTable;
+      document.getElementById('filter-type').onchange = renderTransactionsTable;
+
+      // Form Login Hybrid
+      document.getElementById('login-form').onsubmit = async (e) => {
+        e.preventDefault();
+        const errEl = document.getElementById('login-error');
+        errEl.classList.add('hidden');
+        const id = document.getElementById('login-identifier').value.trim();
+        const pw = document.getElementById('login-password').value;
+
+        try {
+          if (IS_PREVIEW) {
+            if (state.loginMode === 'admin') {
+              if (id === 'admin@brilink.com' && pw === 'admin123') {
+                await enterApp({ uid: 'admin-demo', username: id, fullName: 'Pemilik Agen', role: 'admin' });
+              } else {
+                throw new Error('Email atau password admin demo salah.');
+              }
+            } else {
+              const found = state.users.find(u => u.username === id && u.password === pw && u.status === 'active');
+              if (found) await enterApp({ ...found, role: 'user' });
+              else throw new Error('Username atau password kasir demo salah.');
+            }
+          } else {
+            if (state.loginMode === 'admin') {
+              const cred = await authMod.signInWithEmailAndPassword(fbAuth, id, pw);
+              await enterApp({ uid: cred.user.uid, username: id, fullName: 'Admin', role: 'admin' });
+            } else {
+              const { collection, query, where, getDocs } = firestoreMod;
+              const q = query(collection(fbDb, 'users'), where('username', '==', id), where('password', '==', pw), where('status', '==', 'active'));
+              const snap = await getDocs(q);
+              if (snap.empty) throw new Error('Username atau password kasir salah / tidak aktif.');
+              const d = snap.docs[0];
+              await enterApp({ id: d.id, ...d.data(), role: 'user' });
+            }
+          }
+        } catch (err) {
+          errEl.textContent = err.message || 'Gagal masuk. Periksa kembali akun Anda.';
+          errEl.classList.remove('hidden');
+        }
+      };
+
+      // Form Catat Transaksi
+      document.getElementById('tx-form').onsubmit = async (e) => {
+        e.preventDefault();
+        const type = document.getElementById('tx-type').value;
+        const nominal = parseRibuan(document.getElementById('tx-nominal').value);
+        const adminFee = parseRibuan(document.getElementById('tx-admin-fee').value);
+        const bankFee = parseRibuan(document.getElementById('tx-bank-fee').value);
+        if (nominal <= 0) {
+          return showModal({ title: 'Periksa Input', message: 'Nominal transaksi wajib diisi lebih dari 0.', icon: '!', iconClass: 'bg-amber-100 text-amber-600' });
+        }
+        const profit = adminFee - bankFee;
+
+        const txData = {
+          date: document.getElementById('tx-date').value || todayStr(),
+          timestamp: Date.now(),
+          type,
+          customerName: document.getElementById('tx-customer').value.trim() || 'Umum',
+          accountNumber: document.getElementById('tx-account').value.trim(),
+          nominal,
+          adminFee,
+          bankFee,
+          profit,
+          note: document.getElementById('tx-note').value.trim(),
+          createdBy: state.session?.fullName || 'User'
+        };
+
+        if (type === 'Tarik Tunai') {
+          state.balances.bankBalance += nominal;
+          state.balances.cashBalance -= nominal;
+        } else {
+          state.balances.bankBalance -= (nominal + bankFee);
+          state.balances.cashBalance += (nominal + adminFee);
+        }
+
+        if (!IS_PREVIEW && fbDb) {
+          const { collection, addDoc, doc, setDoc } = firestoreMod;
+          const ref = await addDoc(collection(fbDb, 'transactions'), txData);
+          txData.id = ref.id;
+          await setDoc(doc(fbDb, 'settings', 'balances'), { ...state.balances, updatedAt: Date.now() }, { merge: true });
+        } else {
+          txData.id = 'tx_' + Date.now();
+        }
+
+        state.transactions.unshift(txData);
+        document.getElementById('tx-form').reset();
+        document.getElementById('tx-date').value = todayStr();
+        document.getElementById('tx-admin-fee').value = '5.000';
+        document.getElementById('tx-bank-fee').value = '0';
+        calcProfit();
+        renderAllViews();
+        showModal({
+          title: 'BERHASIL',
+          message: 'Transaksi berhasil dicatat & saldo diperbarui. Cetak struk sekarang?',
+          confirmText: '🖨️ Cetak Struk',
+          cancelText: 'Tutup',
+          onConfirm: () => printReceipt(txData)
+        });
+      };
+
+      // Form Mutasi Modal (Admin)
+      document.getElementById('capital-form').onsubmit = async (e) => {
+        e.preventDefault();
+        const target = document.getElementById('cap-target').value;
+        const action = document.getElementById('cap-action').value;
+        const amount = Number(document.getElementById('cap-amount').value) || 0;
+        const note = document.getElementById('cap-note').value.trim();
+
+        const key = target === 'cash' ? 'cashBalance' : 'bankBalance';
+        if (action === 'add') state.balances[key] += amount;
+        else if (action === 'withdraw') state.balances[key] -= amount;
+        else state.balances[key] = amount;
+
+        const log = {
+          date: todayStr(), timestamp: Date.now(), target, action, amount, note,
+          createdBy: state.session?.fullName || 'Admin'
+        };
+
+        if (!IS_PREVIEW && fbDb) {
+          const { collection, addDoc, doc, setDoc } = firestoreMod;
+          await setDoc(doc(fbDb, 'settings', 'balances'), { ...state.balances, updatedAt: Date.now() }, { merge: true });
+          const ref = await addDoc(collection(fbDb, 'capital_logs'), log);
+          log.id = ref.id;
+        } else {
+          log.id = 'cap_' + Date.now();
+        }
+
+        state.capitalLogs.unshift(log);
+        document.getElementById('capital-form').reset();
+        renderAllViews();
+        showModal({ title: 'BERHASIL', message: 'Mutasi saldo berhasil disimpan.' });
+      };
+
+      // Form Tambah User (Admin)
+      document.getElementById('user-form').onsubmit = async (e) => {
+        e.preventDefault();
+        const newUser = {
+          fullName: document.getElementById('user-fullname').value.trim(),
+          username: document.getElementById('user-username').value.trim(),
+          password: document.getElementById('user-password').value.trim(),
+          role: 'user',
+          status: 'active',
+          createdAt: Date.now()
+        };
+        if (!IS_PREVIEW && fbDb) {
+          const { collection, addDoc } = firestoreMod;
+          const ref = await addDoc(collection(fbDb, 'users'), newUser);
+          newUser.id = ref.id;
+        } else {
+          newUser.id = 'u_' + Date.now();
+        }
+        state.users.push(newUser);
+        document.getElementById('user-form').reset();
+        renderUsersTable();
+        showModal({ title: 'BERHASIL', message: `Akun kasir "${newUser.username}" berhasil ditambahkan.` });
+      };
+
+      // Form Pengaturan Aplikasi (Admin)
+      document.getElementById('settings-form').onsubmit = async (e) => {
+        e.preventDefault();
+        state.config = {
+          ...state.config,
+          appTitle: document.getElementById('set-title').value.trim(),
+          outletName: document.getElementById('set-outlet').value.trim(),
+          appSubtitle: document.getElementById('set-subtitle').value.trim(),
+          address: document.getElementById('set-address').value.trim(),
+          phone: document.getElementById('set-phone').value.trim(),
+          footerText: document.getElementById('set-footer').value.trim(),
+          bannerText: document.getElementById('set-banner').value.trim(),
+          bannerActive: document.getElementById('set-banner-active').checked,
+          bgStyle: document.getElementById('set-bg-style').value,
+          updatedAt: Date.now()
+        };
+        if (!IS_PREVIEW && fbDb) {
+          const { doc, setDoc } = firestoreMod;
+          await setDoc(doc(fbDb, 'settings', 'app_config'), state.config, { merge: true });
+        }
+        applyBranding();
+        showModal({ title: 'BERHASIL', message: 'Pengaturan aplikasi, logo & banner berhasil diperbarui!' });
+      };
+    }
+
+    // Boot Application
+    async function boot() {
+      document.getElementById('tx-date').value = todayStr();
+      document.getElementById('rekap-start-date').value = todayStr();
+      document.getElementById('rekap-end-date').value = todayStr();
+      if (IS_PREVIEW) {
+        initPreviewDummyData();
+        document.getElementById('preview-banner').classList.remove('hidden');
+        document.getElementById('preview-login-info').classList.remove('hidden');
+      } else {
+        await initFirebase();
+        try {
+          const { doc, getDoc } = firestoreMod;
+          const snap = await getDoc(doc(fbDb, 'settings', 'app_config'));
+          if (snap.exists()) state.config = { ...state.config, ...snap.data() };
+        } catch (_) {}
+      }
+      applyBranding();
+      setupEvents();
+      await runLoader();
+      document.getElementById('login-view').classList.remove('hidden');
+    }
+
+    boot();
+  </script>
+</body>
+</html>
